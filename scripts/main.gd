@@ -53,6 +53,7 @@ var level_label: Label
 var act_label: Label
 var banner_label: Label
 var pause_button: Button
+var _pause_menu_open := false
 var mute_button: Button
 var overlay_panel: PanelContainer
 var overlay_title: Label
@@ -153,6 +154,7 @@ func _connect_signals() -> void:
 	boons.boon_chosen.connect(_on_boon_chosen)
 
 func _show_overlay(title: String, body: String, actions: Array) -> void:
+	_pause_menu_open = false
 	for child in overlay_buttons.get_children():
 		child.queue_free()
 	overlay_title.text = title
@@ -166,6 +168,7 @@ func _show_overlay(title: String, body: String, actions: Array) -> void:
 	overlay_panel.visible = true
 
 func _hide_overlay() -> void:
+	_pause_menu_open = false
 	overlay_panel.visible = false
 
 func _show_title_menu() -> void:
@@ -579,6 +582,9 @@ func _show_banner(text: String) -> void:
 func _on_pause_pressed() -> void:
 	if in_menu or player.dead:
 		return
+	# Pause must not dismiss another screen, such as the boon picker.
+	if (get_tree().paused or overlay_panel.visible) and not _pause_menu_open:
+		return
 	if get_tree().paused:
 		_hide_overlay()
 		get_tree().paused = false
@@ -591,6 +597,7 @@ func _on_pause_pressed() -> void:
 			{"label": "Restart Run", "callback": _start_new_run},
 			{"label": "Title Menu", "callback": _show_title_menu},
 		])
+		_pause_menu_open = true
 
 func _on_mute_pressed() -> void:
 	sound_manager.set_muted(not bool(sound_manager.muted))
