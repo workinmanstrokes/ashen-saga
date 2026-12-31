@@ -81,7 +81,7 @@ const ACTS := {
 var current_act: int = 1
 var time_left: float = ACT_LENGTH_SECONDS
 var boss_active: bool = false
-var boss_spawned: bool = false
+var has_boss_spawned: bool = false
 var run_active: bool = false
 # Endless mode (meta-progression reward): unlocked by clearing all 3 acts.
 # Replays the Act III mix with +25% enemy HP/damage per wave, no timer.
@@ -103,7 +103,7 @@ func start_act(act: int) -> void:
 	current_act = clampi(act, 1, 3)
 	time_left = ACT_LENGTH_SECONDS
 	boss_active = false
-	boss_spawned = false
+	has_boss_spawned = false
 	endless_mode = false
 	run_active = true
 	act_started.emit(current_act, ACTS[current_act]["name"])
@@ -117,7 +117,7 @@ func start_endless() -> void:
 	current_act = 3
 	time_left = ACT_LENGTH_SECONDS
 	boss_active = false
-	boss_spawned = false
+	has_boss_spawned = false
 	run_active = true
 	act_started.emit(current_act, "Endless — Sunstone Hall, wave %d" % endless_wave)
 	print("Ashen Saga: endless wave %d (enemy x%.2f)" % [endless_wave, endless_multiplier()])
@@ -132,12 +132,12 @@ func _process(delta: float) -> void:
 		return # No timer in endless mode; waves end only on death or quit.
 	time_left -= delta
 	timer_changed.emit(maxf(0.0, time_left))
-	if time_left <= 0.0 and not boss_spawned:
+	if time_left <= 0.0 and not has_boss_spawned:
 		_spawn_boss()
 	# Boss kill is reported by the arena via report_boss_defeated().
 
 func _spawn_boss() -> void:
-	boss_spawned = true
+	has_boss_spawned = true
 	boss_active = true
 	var boss_name: String = ACTS[current_act]["boss"]
 	boss_spawned.emit(boss_name)

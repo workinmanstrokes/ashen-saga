@@ -57,7 +57,7 @@ func _ready() -> void:
 
 func _make_tone(key: String) -> AudioStreamWAV:
 	# Short placeholder beep; pitch varies per cue so each is distinguishable.
-	var freq := {"hit": 220.0, "pickup": 660.0, "level_up": 880.0, "boss_spawn": 110.0, "boss_death": 55.0}.get(key, 440.0)
+	var freq = {"hit": 220.0, "pickup": 660.0, "level_up": 880.0, "boss_spawn": 110.0, "boss_death": 55.0}.get(key, 440.0)
 	var sample_rate := 22050
 	var length := 0.18 if key != "level_up" else 0.45
 	var frames := int(sample_rate * length)
