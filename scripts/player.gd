@@ -38,6 +38,7 @@ signal hp_changed(current: float, maximum: float)
 signal xp_changed(current: int, needed: int, current_level: int)
 signal leveled_up(new_level: int)
 signal died
+signal weapon_fired(weapon_name: String, damage: float, level: int)
 
 func _ready() -> void:
 	hp_changed.emit(hp, max_hp)
@@ -78,6 +79,7 @@ func _fire_weapon(weapon_name: String, w: Dictionary) -> void:
 	# damage_mult is read by the arena when it resolves the hit.
 	if sound_manager != null and sound_manager.has_method("play_hit"):
 		sound_manager.play_hit(weapon_name)
+	weapon_fired.emit(weapon_name, float(w["damage"]) * damage_mult, int(w["level"]))
 
 func collect_shard(value: int) -> void:
 	# Single entry point for runestone shard pickups: XP plus the pickup cue,
